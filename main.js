@@ -93,13 +93,13 @@ function addNewContact() {
 
   if (emergencyInput.checked) {
     addemergency(newContactArr.length - 1)
-    //   document.getElementById("addemergencyinput").innerHTML+=`
-    //     <p class="emrg d-flex align-items-center gap-1"><span><i class="fa-solid fa-heart-pulse "></i></span><span>Emergency</span></p>
-    // `
+    document.getElementById("addemergencyinput").innerHTML += `
+        <p class="emrg d-flex align-items-center gap-1"><span><i class="fa-solid fa-heart-pulse "></i></span><span>Emergency</span></p>
+    `
   }
   document.getElementById("favoritenum").innerHTML = favoriteArr.length
 
-document.getElementById("emergencynum").innerHTML = emergencyArr.length
+  document.getElementById("emergencynum").innerHTML = emergencyArr.length
   restInput();
 
 }
@@ -174,8 +174,8 @@ function dispalyProducts() {
                   </div>
                     <div class="d-flex gap-2 groupAndEmrg" id=addemergencyinput>
                       
-                      <p class="${newContactArr[i].group.toLowerCase()}">${newContactArr[i].group
-        }</p>
+                      <p class="${newContactArr[i].group.toLowerCase()}">
+                      ${newContactArr[i].group}</p>
 
                     </div>
                 </div>
@@ -277,11 +277,7 @@ function deleteInfo(indexOfcontact) {
 var emergencyArr = JSON.parse(localStorage.getItem("emergencyArr")) ?? [];
 displayEmergency()
 
-if (emergencyArr.length == 0) {
-  document.getElementById("emergency").innerHTML = `
-              <p class="text-center p-5">No emergency contacts</p>
-`
-}
+
 function addemergency(indexOfcontact) {
 
   var emInfo = {
@@ -298,36 +294,13 @@ function addemergency(indexOfcontact) {
   else {
     document.getElementById("emergency").innerHTML = ""
     displayEmergency()
-
-    // document.getElementById("emergency").innerHTML+=`
-    // <div class="d-flex emergency-info flex-column justify-content-center">
-    //                 <div class="d-flex align-items-center justify-content-between ">
-    //                   <div class="d-flex align-items-center gap-3 ">
-    //                     <div class="emergency-name d-flex align-items-center justify-content-center">
-    //                       MN
-    //                     </div>
-    //                     <div class="">
-    //                       <h2>
-    //                         ${newContactArr[indexOfcontact].name}
-    //                       </h2>
-    //                       <p>${newContactArr[indexOfcontact].phone}</p>
-
-    //                     </div>
-    //                   </div>
-
-    //                   <div class="d-flex align-items-center justify-content-center phone">
-    //                     <i class="fa-solid fa-phone  fa-2xs"></i>
-    //                   </div>
-    //                 </div>
-
-
-    //               </div>`
   }
 
-document.getElementById("emergencynum").innerHTML = emergencyArr.length
+  document.getElementById("emergencynum").innerHTML = emergencyArr.length
 }
 
 function displayEmergency() {
+  document.getElementById("emergency").innerHTML = "";
   for (var i = 0; i < emergencyArr.length; i++) {
     document.getElementById("emergency").innerHTML += `
 <div class="d-flex emergency-info flex-column justify-content-center">
@@ -345,26 +318,47 @@ function displayEmergency() {
                     </div>
                   </div>
 
-                  <div class="d-flex align-items-center justify-content-center phone">
+                  <div class="d-flex align-items-center gap-3">
+                  <div class="d-flex align-items-center justify-content-center trash">
+                      <i class="fa-solid fa-trash fa-xs text-secondary" onclick="deleteEmergency(${i})"></i>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-center phone">
                     <i class="fa-solid fa-phone  fa-2xs"></i>
+                    </div>
+                    
                   </div>
                 </div>
 
 
               </div>`
   }
+  emergencyCheck()
+
+}
+function emergencyCheck() {
+  if (emergencyArr.length == 0) {
+    document.getElementById("emergency").innerHTML = `
+              <p class="text-center p-5">No emergency contacts</p>
+`
+  }
+}
+
+function deleteEmergency(indexOfcontact) {
+  emergencyArr.splice(indexOfcontact, 1);
+
+  displayEmergency();
+
+  document.getElementById("emergencynum").innerHTML = emergencyArr.length
+
+  localStorage.setItem("emergencyArr", JSON.stringify(emergencyArr));
 
 }
 
 
 
 
-
-
-
 var favoriteArr = JSON.parse(localStorage.getItem("favoriteArr")) ?? [];
 displayFavorite()
-console.log(favoriteArr.length);
 
 if (favoriteArr.length == 0) {
   document.getElementById("favorite").innerHTML = `
@@ -391,36 +385,15 @@ function addFavorite(indexOfcontact) {
   else {
     document.getElementById("favorite").innerHTML = ""
     displayFavorite()
-//     document.getElementById("favorite").innerHTML += `
-// <div class="d-flex favorite-info flex-column justify-content-center p-2">
-//                 <div class="d-flex align-items-center justify-content-between ">
-//                   <div class="d-flex align-items-center gap-3">
-//                     <div class="favorite-name d-flex align-items-center justify-content-center">
-//                       MN
-//                     </div>
-//                     <div class="">
-//                       <h2>
-//                         ${newContactArr[indexOfcontact].name}
-//                       </h2>
-//                       <p>${newContactArr[indexOfcontact].phone}</p>
 
-//                     </div>
-//                   </div>
-
-//                   <div class="d-flex align-items-center justify-content-center phone">
-//                     <i class="fa-solid fa-phone  fa-2xs"></i>
-//                   </div>
-//                 </div>
-
-
-//               </div>`
   }
-document.getElementById("favoritenum").innerHTML = favoriteArr.length
+  document.getElementById("favoritenum").innerHTML = favoriteArr.length
 
 }
 
 function displayFavorite() {
   console.log(favoriteArr.length);
+    document.getElementById("favorite").innerHTML = ""
 
   for (var i = 0; i < favoriteArr.length; i++) {
     document.getElementById("favorite").innerHTML += `
@@ -438,19 +411,42 @@ function displayFavorite() {
 
                     </div>
                   </div>
-
+                <div class="d-flex align-items-center gap-3">
+                  <div class="d-flex align-items-center justify-content-center trash">
+                      <i class="fa-solid fa-trash fa-xs text-secondary" onclick="deleteFavorite(${i})"></i>
+                    </div>
                   <div class="d-flex align-items-center justify-content-center phone">
                     <i class="fa-solid fa-phone  fa-2xs"></i>
                   </div>
-                </div>
+                </div></div>
 
 
               </div>`
   }
+  favoriteCheck()
+}
+function favoriteCheck() {
+  if (favoriteArr.length == 0) {
+    document.getElementById("favorite").innerHTML = `
+    <p class="text-center p-4">No favorites yet</p>
+`
+  }
+}
+
+function deleteFavorite(indexOfcontact) {
+  favoriteArr.splice(indexOfcontact, 1);
+
+  displayFavorite();
+
+  document.getElementById("favoritenum").innerHTML = emergencyArr.length
+
+  localStorage.setItem("favoriteArr", JSON.stringify(emergencyArr));
 
 }
 
 document.getElementById("favoritenum").innerHTML = favoriteArr.length
 
 document.getElementById("emergencynum").innerHTML = emergencyArr.length
+
+
 
