@@ -6,13 +6,22 @@ var groupInput = document.getElementById("groupInput");
 var notesInput = document.getElementById("notesInput");
 var favoriteInput = document.getElementById("favoriteInput");
 var emergencyInput = document.getElementById("emergencyInput");
+var heartIcon 
+var startIcon
 
 
-// var newContactArr=[]
+var checked=""
+// var menna="Menna mohamed reda nader"
+// console.log(name.split(" ")[0][0] +name.split(" ")[name.split(" ").length-1][0]);
+// console.log(menna.split(" ")[menna.split(" ").length-1][0] );
+
+// console.log(menna.split(" ").length);
+
+
+
 var newContactArr = JSON.parse(localStorage.getItem("newContactArr")) ?? [];
 var index = -1;
 dispalyProducts();
-
 nameInput.addEventListener("input", function () {
   var regexName = /^[a-zA-Z]{3,}( [a-zA-Z]{3,})*$/
   if (regexName.test(nameInput.value) == false && nameInput.value !== '') {
@@ -54,8 +63,6 @@ emailInput.addEventListener("input", function () {
   }
 })
 
-
-
 document.getElementById("total").innerHTML = newContactArr.length
 function addNewContact() {
 
@@ -64,14 +71,11 @@ function addNewContact() {
     phone: phoneInput.value,
     email: emailInput.value,
     address: addressInput.value,
-
     group: groupInput.value,
     notes: notesInput.value,
-
-    favorite: favoriteInput.value,
-    emergency: emergencyInput.value,
+    favorite: favoriteInput.checked,
+    emergency: emergencyInput.checked,
   };
-
 
   if (index === -1) {
     newContactArr.push(info);
@@ -80,22 +84,16 @@ function addNewContact() {
     index = -1;
   }
 
-
-
   document.getElementById("total").innerHTML = newContactArr.length
-
   localStorage.setItem("newContactArr", JSON.stringify(newContactArr));
   dispalyProducts();
   if (favoriteInput.checked) {
     addFavorite(newContactArr.length - 1)
-
   }
 
   if (emergencyInput.checked) {
     addemergency(newContactArr.length - 1)
-    document.getElementById("addemergencyinput").innerHTML += `
-        <p class="emrg d-flex align-items-center gap-1"><span><i class="fa-solid fa-heart-pulse "></i></span><span>Emergency</span></p>
-    `
+
   }
   document.getElementById("favoritenum").innerHTML = favoriteArr.length
 
@@ -111,8 +109,8 @@ function updateInfo(indexOfcontact) {
   addressInput.value = newContactArr[indexOfcontact].address;
   groupInput.value = newContactArr[indexOfcontact].group;
   notesInput.value = newContactArr[indexOfcontact].notes;
-  favoriteInput.value = newContactArr[indexOfcontact].favorite;
-  emergencyInput.value = newContactArr[indexOfcontact].emergency;
+  favoriteInput.checked = newContactArr[indexOfcontact].favorite;
+  emergencyInput.checked = newContactArr[indexOfcontact].emergency;
 }
 function restInput() {
   nameInput.value = "";
@@ -131,21 +129,40 @@ function dispalyProducts() {
   document.getElementById("items").innerHTML = "";
   for (var i = 0; i < newContactArr.length; i++) {
     if (newContactArr[i].name.toLowerCase().includes(searchInput.toLowerCase())) {
+      if(newContactArr[i].emergency == true){
+   heartIcon="fa-solid fa-heart-pulse"
+   checked=`<p class="emrg d-flex align-items-center gap-1"><span><i class="fa-solid fa-heart-pulse "></i></span><span>Emergency</span></p>
+    `
+  }
+  else{
+   heartIcon="fa-regular fa-heart"
+   checked=""
+  }
+  if(newContactArr[i].favorite == true){
+   startIcon="fa-solid fa-star"
+
+  }
+  else{
+   startIcon="fa-regular fa-star"
+
+  }
       document.getElementById("items").innerHTML += `
 
             <div class="col-lg-6 col-md-6 col-sm-12">
               <div class="contact-info">
                 <div class="p-3 pb-0">
                   <div class="d-flex align-items-center gap-3">
-                    <div class="position-relative">
+                    <div class="position-relative" >
 
                       <div class="name-icon d-flex align-items-center justify-content-center">
-                        MN
+                        ${newContactArr[i].name.split(" ")[0][0] +newContactArr[i].name.split(" ")[newContactArr[i].name.split(" ").length-1][0]}
                       </div>
-                      <div class="item-star position-absolute d-flex align-items-center justify-content-center"><i
-                          class="fa-solid fa-star fa-2xs"></i></div>
-                      <div class="item-heart position-absolute d-flex align-items-center justify-content-center"><i
-                          class="fa-solid fa-heart-pulse fa-2xs"></i></div>
+                        <div class="position-absolute addStarIcon">
+                        
+                        </div>
+                      <div class="addHeartIcon position-absolute">
+                      
+                      </div>
                     </div>
 
                     <div class="item-header">
@@ -176,7 +193,7 @@ function dispalyProducts() {
                       
                       <p class="${newContactArr[i].group.toLowerCase()}">
                       ${newContactArr[i].group}</p>
-
+                      ${checked}
                     </div>
                 </div>
 
@@ -191,12 +208,11 @@ function dispalyProducts() {
                   </div>
                   <div class="d-flex justify-content-center justify-content-center gap-2">
                     
-                    <div class="d-flex align-items-center justify-content-center star">
-                      <i class="fa-solid fa-star " onclick="addFavorite(${i})"></i>
+                    <div class="d-flex align-items-center justify-content-center star addStar">
+                      <i class="${startIcon}"></i>
                     </div>
-                    <div class="d-flex align-items-center justify-content-center heart-pulse" id="addheartitem">
-                      
-                      <i class="fa-regular fa-heart" onclick="addemergency(${i})"></i>
+                    <div class="d-flex align-items-center justify-content-center heart-pulse addheart" >
+                      <i class="${heartIcon}" ></i>
                     </div>
                     <div class="d-flex align-items-center justify-content-center pen">
                       <i class="fa-solid fa-pen" onclick="updateInfo(${i})" data-bs-toggle="modal" data-bs-target="#staticBackdrop"></i>
@@ -230,56 +246,44 @@ function deleteInfo(indexOfcontact) {
   newContactArr.splice(indexOfcontact, 1);
   dispalyProducts();
   document.getElementById("total").innerHTML = newContactArr.length
-
   localStorage.setItem("newContactArr", JSON.stringify(newContactArr));
+  deleteEmergency(indexOfcontact)
+  deleteFavorite(indexOfcontact)
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+var addHeartItem=document.querySelectorAll(".addheart")
+var addHeartIcon=document.querySelectorAll(".addHeartIcon")
+for (let i = 0; i < addHeartItem.length; i++) {
+  
+  addHeartItem[i].addEventListener("click",function(e){
+  if(newContactArr[i].emergency == false){
+    addemergency(i)
+    
+    newContactArr[i].emergency =true;
+    e.target.classList.remove("fa-regular" ,"fa-heart")
+    e.target.classList.add("fa-solid","fa-heart-pulse")
+    addHeartIcon[i].innerHTML=`
+    <div class="item-heart  d-flex align-items-center justify-content-center">
+                      <i class="fa-solid fa-heart-pulse fa-2xs"></i>
+                      </div>`
+  }
+  else if(newContactArr[i].emergency ==true){
+    deleteEmergency(i)
+    addHeartIcon[i].innerHTML=""
+    newContactArr[i].emergency = false;
+    e.target.classList.remove("fa-solid","fa-heart-pulse")
+    e.target.classList.add("fa-regular" ,"fa-heart")
+  }
+    localStorage.setItem("newContactArr", JSON.stringify(newContactArr));
+  
+})}
 
 var emergencyArr = JSON.parse(localStorage.getItem("emergencyArr")) ?? [];
 displayEmergency()
 
-
 function addemergency(indexOfcontact) {
-
+newContactArr[indexOfcontact].fav = true
   var emInfo = {
     emname: newContactArr[indexOfcontact].name,
     emPhone: newContactArr[indexOfcontact].phone
@@ -295,7 +299,6 @@ function addemergency(indexOfcontact) {
     document.getElementById("emergency").innerHTML = ""
     displayEmergency()
   }
-
   document.getElementById("emergencynum").innerHTML = emergencyArr.length
 }
 
@@ -307,7 +310,7 @@ function displayEmergency() {
                 <div class="d-flex align-items-center justify-content-between ">
                   <div class="d-flex align-items-center gap-3">
                     <div class="emergency-name d-flex align-items-center justify-content-center">
-                      MN
+                      ${emergencyArr[i].emname.split(" ")[0][0] +emergencyArr[i].emname.split(" ")[emergencyArr[i].emname.split(" ").length-1][0]}
                     </div>
                     <div class="">
                       <h2>
@@ -319,9 +322,7 @@ function displayEmergency() {
                   </div>
 
                   <div class="d-flex align-items-center gap-3">
-                  <div class="d-flex align-items-center justify-content-center trash">
-                      <i class="fa-solid fa-trash fa-xs text-secondary" onclick="deleteEmergency(${i})"></i>
-                    </div>
+                  
                     <div class="d-flex align-items-center justify-content-center phone">
                     <i class="fa-solid fa-phone  fa-2xs"></i>
                     </div>
@@ -354,21 +355,41 @@ function deleteEmergency(indexOfcontact) {
 
 }
 
+var addstarItem=document.querySelectorAll(".addStar")
+var addStarIcon=document.querySelectorAll(".addStarIcon")
+for (let i = 0; i < addstarItem.length; i++) {
+  
+  addstarItem[i].addEventListener("click",function(e){
+  if(newContactArr[i].favorite == false){
+    addFavorite(i)
+    e.target.classList.remove("fa-regular","fa-star")
+        e.target.classList.add("fa-solid","fa-star")
+    newContactArr[i].favorite =true;
+    addStarIcon[i].innerHTML =
+    `<div class=" d-flex align-items-center justify-content-center item-star ">
+      <i class="fa-solid fa-star fa-2xs"></i>              
+    </div>
+    `;
+  }
+  else if(newContactArr[i].favorite ==true){
+    newContactArr[i].favorite = false;
+    addStarIcon[i].innerHTML =""
 
+    // e.target.classList.add("d-none")
+    deleteFavorite(i)
+    e.target.classList.remove("fa-solid","fa-star")
+        e.target.classList.add("fa-regular" ,"fa-star")
+  }
+  localStorage.setItem("newContactArr", JSON.stringify(newContactArr));
+  
+})
+}
 
 
 var favoriteArr = JSON.parse(localStorage.getItem("favoriteArr")) ?? [];
 displayFavorite()
 
-if (favoriteArr.length == 0) {
-  document.getElementById("favorite").innerHTML = `
-    <p class="text-center p-4">No favorites yet</p>
-
-`
-}
-
 function addFavorite(indexOfcontact) {
-
   var favoInfo = {
     favoname: newContactArr[indexOfcontact].name,
     favoPhone: newContactArr[indexOfcontact].phone
@@ -387,12 +408,15 @@ function addFavorite(indexOfcontact) {
     displayFavorite()
 
   }
+  
   document.getElementById("favoritenum").innerHTML = favoriteArr.length
 
 }
 
 function displayFavorite() {
   console.log(favoriteArr.length);
+  
+    
     document.getElementById("favorite").innerHTML = ""
 
   for (var i = 0; i < favoriteArr.length; i++) {
@@ -401,7 +425,8 @@ function displayFavorite() {
                 <div class="d-flex align-items-center justify-content-between ">
                   <div class="d-flex align-items-center gap-3">
                     <div class="favorite-name d-flex align-items-center justify-content-center">
-                      MN
+                    ${favoriteArr[i].favoname.split(" ")[0][0] +favoriteArr[i].favoname.split(" ")[favoriteArr[i].favoname.split(" ").length-1][0]}
+
                     </div>
                     <div class="">
                       <h2>
@@ -412,9 +437,7 @@ function displayFavorite() {
                     </div>
                   </div>
                 <div class="d-flex align-items-center gap-3">
-                  <div class="d-flex align-items-center justify-content-center trash">
-                      <i class="fa-solid fa-trash fa-xs text-secondary" onclick="deleteFavorite(${i})"></i>
-                    </div>
+                  
                   <div class="d-flex align-items-center justify-content-center phone">
                     <i class="fa-solid fa-phone  fa-2xs"></i>
                   </div>
@@ -435,12 +458,12 @@ function favoriteCheck() {
 
 function deleteFavorite(indexOfcontact) {
   favoriteArr.splice(indexOfcontact, 1);
-
+  // document.getElementById("addStarIcon").style.display="none"
   displayFavorite();
 
   document.getElementById("favoritenum").innerHTML = emergencyArr.length
 
-  localStorage.setItem("favoriteArr", JSON.stringify(emergencyArr));
+  localStorage.setItem("favoriteArr", JSON.stringify(favoriteArr));
 
 }
 
